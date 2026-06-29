@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DS Visualizer</title>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI;}
+
+body{
+background:radial-gradient(circle at top,#1e293b,#020617);
+color:white;
+min-height:100vh;
+}
+
+.hero{
+text-align:center;
+padding:60px 20px;
+}
+
+.hero h1{
+font-size:3.5rem;
+background:linear-gradient(90deg,#00ffff,#8b5cf6,#ff00ff);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+animation:glow 3s infinite;
+}
+
+@keyframes glow{
+0%,100%{filter:drop-shadow(0 0 10px cyan);}
+50%{filter:drop-shadow(0 0 25px magenta);}
+}
+
+.cards{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+gap:20px;
+padding:30px;
+}
+
+.card{
+background:rgba(255,255,255,0.05);
+padding:25px;
+border-radius:20px;
+text-align:center;
+cursor:pointer;
+transition:0.4s;
+border:1px solid rgba(255,255,255,0.1);
+}
+
+.card:hover{
+transform:translateY(-10px) scale(1.05);
+box-shadow:0 0 30px cyan;
+}
+
+#dsPanel{
+display:none;
+margin:20px;
+padding:20px;
+background:rgba(255,255,255,0.06);
+border-radius:15px;
+}
+
+.backBtn{
+padding:10px;
+background:lime;
+border:none;
+border-radius:10px;
+cursor:pointer;
+margin-bottom:10px;
+font-weight:bold;
+}
+
+input{
+padding:10px;
+border-radius:8px;
+border:none;
+width:160px;
+margin-right:10px;
+}
+
+button{
+padding:10px;
+margin:5px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+background:cyan;
+font-weight:bold;
+}
+
+#display{
+margin-top:20px;
+color:#00ffff;
+font-weight:bold;
+}
+
+/* TREE (unchanged CSS) */
+.treeContainer{
+display:flex;
+flex-direction:column;
+align-items:center;
+margin-top:10px;
+}
+
+.treeLevel{
+display:flex;
+justify-content:center;
+gap:20px;
+margin-top:10px;
+}
+
+.treeNode{
+padding:10px 15px;
+background:rgba(0,255,255,0.12);
+border:1px solid cyan;
+border-radius:10px;
+color:#00ffff;
+font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="hero">
+<h1>NEURO DS VISUALIZER</h1>
+<p>Explore Data Structures</p>
+</div>
+
+<div id="homePage">
+<div class="cards">
+
+<div class="card" onclick="openDS('array')">
+<i class="fa-solid fa-table-cells icon"></i>
+<h2>Array</h2>
+</div>
+
+<div class="card" onclick="openDS('stack')">
+<i class="fa-solid fa-layer-group icon"></i>
+<h2>Stack</h2>
+</div>
+
+<div class="card" onclick="openDS('queue')">
+<i class="fa-solid fa-arrow-right-arrow-left icon"></i>
+<h2>Queue</h2>
+</div>
+
+<div class="card" onclick="openDS('linkedlist')">
+<i class="fa-solid fa-link icon"></i>
+<h2>Linked List</h2>
+</div>
+
+<div class="card" onclick="openDS('tree')">
+<i class="fa-solid fa-tree icon"></i>
+<h2>Tree</h2>
+</div>
+
+<div class="card" onclick="openDS('graph')">
+<i class="fa-solid fa-diagram-project icon"></i>
+<h2>Graph</h2>
+</div>
+
+</div>
+</div>
+
+<div id="dsPanel">
+
+<button class="backBtn" onclick="goHome()">⬅ Back Home</button>
+
+<h2 id="dsTitle"></h2>
+
+<div id="operations"></div>
+
+<h3 id="display"></h3>
+
+</div>
+
+<script>
+
+let array=[], stack=[], queue=[], list=[], tree=[], graph=[];
+
+/* OPEN PAGE */
+function openDS(type){
+
+document.getElementById("homePage").style.display="none";
+document.getElementById("dsPanel").style.display="block";
+
+let title=document.getElementById("dsTitle");
+let op=document.getElementById("operations");
+
+op.innerHTML="";
+display.innerText="";
+
+if(type==="array"){
+title.innerText="Array";
+op.innerHTML=`<input id="value"><button onclick="addArray()">Insert</button><button onclick="delArray()">Delete</button>`;
+displayArray();
+}
+
+else if(type==="stack"){
+title.innerText="Stack";
+op.innerHTML=`<input id="value"><button onclick="push()">Push</button><button onclick="pop()">Pop</button>`;
+displayStack();
+}
+
+else if(type==="queue"){
+title.innerText="Queue";
+op.innerHTML=`<input id="value"><button onclick="enq()">Enqueue</button><button onclick="deq()">Dequeue</button>`;
+displayQueue();
+}
+
+else if(type==="linkedlist"){
+title.innerText="Linked List";
+op.innerHTML=`<input id="value"><button onclick="addNode()">Insert</button><button onclick="removeNode()">Delete</button>`;
+displayList();
+}
+
+else if(type==="tree"){
+title.innerText="Tree";
+op.innerHTML=`<input id="value"><button onclick="addTree()">Insert</button>`;
+displayTree();
+}
+
+else if(type==="graph"){
+title.innerText="Graph";
+op.innerHTML=`<input id="value"><button onclick="addGraph()">Add</button>`;
+displayGraph();
+}
+}
+
+function goHome(){
+document.getElementById("homePage").style.display="block";
+document.getElementById("dsPanel").style.display="none";
+}
+
+/* OTHER STRUCTURES */
+function addArray(){array.push(+value.value);displayArray();}
+function delArray(){array.pop();displayArray();}
+function displayArray(){display.innerText="Array: "+array;}
+
+function push(){stack.push(+value.value);displayStack();}
+function pop(){stack.pop();displayStack();}
+function displayStack(){display.innerText="Stack: "+stack;}
+
+function enq(){queue.push(+value.value);displayQueue();}
+function deq(){queue.shift();displayQueue();}
+function displayQueue(){display.innerText="Queue: "+queue;}
+
+function addNode(){list.push(+value.value);displayList();}
+function removeNode(){list.pop();displayList();}
+function displayList(){display.innerText="LinkedList: "+list.join(" -> ");}
+
+function addGraph(){graph.push(+value.value);displayGraph();}
+function displayGraph(){display.innerText="Graph: "+graph.join(", ");}
+
+/* 🌳 ONLY TREE FIXED (HIERARCHICAL) */
+function addTree(){
+tree.push(+value.value);
+displayTree();
+}
+
+function displayTree(){
+
+if(tree.length === 0){
+display.innerText="Tree: Empty";
+return;
+}
+
+let html = `<div class="treeContainer">`;
+
+let level = 0;
+let i = 0;
+
+while(i < tree.length){
+
+let count = Math.pow(2, level);
+let nodes = tree.slice(i, i + count);
+
+html += `<div class="treeLevel">`;
+
+nodes.forEach(n=>{
+html += `<div class="treeNode">${n}</div>`;
+});
+
+html += `</div>`;
+
+i += count;
+level++;
+}
+
+html += `</div>`;
+
+display.innerHTML = html;
+}
+
+</script>
+
+</body>
+</html>
